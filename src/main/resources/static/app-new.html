@@ -1,0 +1,1759 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Restaurant App</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+      
+      body {
+        padding: 0;
+        font-family: 'Outfit', sans-serif;
+        background: radial-gradient(circle at top, rgba(255,255,255,0.15), transparent 45%), linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        color: #e2e8f0;
+      }
+      .shell {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 24px;
+      }
+      .card {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .card:hover {
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      }
+      h1, h2, h3, h4 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .auth-grid {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .form-group label {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+      .form-group input,
+      .form-group select {
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(15, 23, 42, 0.6);
+        color: #f8fafc;
+        font-family: 'Outfit', sans-serif;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: #f97316;
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25);
+      }
+      .pill {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(249, 115, 22, 0.15);
+        color: #fdba74;
+        font-weight: 700;
+        font-size: 0.9rem;
+        border: 1px solid rgba(249, 115, 22, 0.25);
+      }
+      .customer-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
+      }
+      .table-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+      .table-item {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 18px;
+        cursor: pointer;
+        background: rgba(15, 23, 42, 0.4);
+        text-align: center;
+        transition: all 0.2s ease;
+      }
+      .table-item:hover {
+        transform: translateY(-2px);
+        background: rgba(15, 23, 42, 0.6);
+        border-color: rgba(255,255,255,0.2);
+      }
+      .table-item.available {
+        border-color: #10b981;
+        background: rgba(16, 185, 129, 0.1);
+        color: #a7f3d0;
+      }
+      .table-item.available:hover {
+        background: rgba(16, 185, 129, 0.2);
+      }
+      .table-item.booked {
+        border-color: #f59e0b;
+        background: rgba(245, 158, 11, 0.1);
+        color: #fde68a;
+      }
+      .table-item.booked:hover {
+        background: rgba(245, 158, 11, 0.2);
+      }
+      .table-item.occupied {
+        border-color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+        color: #fca5a5;
+      }
+      .table-item.occupied:hover {
+        background: rgba(239, 68, 68, 0.2);
+      }
+      .table-item.selected {
+        outline: 3px solid #f97316;
+        outline-offset: 2px;
+        transform: scale(1.02);
+      }
+      .btn {
+        padding: 12px 24px;
+        border-radius: 12px;
+        border: none;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+      }
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-2px);
+      }
+      .btn-ai-recommend {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      }
+      .btn-ai-recommend:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+      }
+      .menu-grid {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+      .food-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 16px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .qty-control {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .qty-control button {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+        font-size: 1.1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+      }
+      .qty-control button:hover {
+        background: #f97316;
+        border-color: #f97316;
+      }
+      .qty-control span {
+        font-size: 1.1rem;
+        font-weight: 600;
+        min-width: 20px;
+        text-align: center;
+      }
+      .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .cart-item:last-child {
+        border-bottom: none;
+      }
+      .payment-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 20px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .payment-modal.open {
+        display: flex;
+        opacity: 1;
+      }
+      .payment-modal-content {
+        background: rgba(30, 41, 59, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 28px;
+        padding: 32px;
+        max-width: 480px;
+        width: 100%;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        text-align: center;
+        transform: scale(0.9);
+        transition: transform 0.3s ease;
+      }
+      .payment-modal.open .payment-modal-content {
+        transform: scale(1);
+      }
+      #customerPaymentQr {
+        max-width: 240px;
+        height: auto;
+        border-radius: 16px;
+        margin: 20px 0;
+        border: 4px solid white;
+      }
+      /* AI recommendation styles */
+      .ai-recommendation-modal-content {
+        max-width: 800px;
+        width: 100%;
+      }
+      .recommendation-grid {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        margin-top: 20px;
+        max-height: 480px;
+        overflow-y: auto;
+        padding-right: 8px;
+      }
+      .recommendation-card {
+        background: rgba(15, 23, 42, 0.5);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: all 0.2s ease;
+      }
+      .recommendation-card:hover {
+        border-color: rgba(99, 102, 241, 0.5);
+        transform: translateY(-2px);
+      }
+      .ai-food-list {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0;
+      }
+      .ai-food-item {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.95rem;
+        padding: 6px 0;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      }
+      .ai-food-item:last-child {
+        border-bottom: none;
+      }
+      @keyframes pulse-shadow {
+        0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+      }
+      .pulse-ai {
+        animation: pulse-shadow 2s infinite;
+      }
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+      .spinner {
+        display: inline-block;
+      }
+      .protocol-warning {
+        background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 16px;
+        margin-bottom: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 10px 25px rgba(239, 68, 68, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+        font-size: 0.95rem;
+      }
+      .protocol-warning a {
+        color: white;
+        text-decoration: underline;
+        font-weight: 700;
+      }
+
+      .customer-layout {
+        display: grid;
+        grid-template-columns: 2.2fr 1fr;
+        gap: 24px;
+        align-items: start;
+        margin-top: 20px;
+      }
+      @media (max-width: 992px) {
+        .customer-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      .category-btn {
+        padding: 8px 16px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 500;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .category-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #f8fafc;
+      }
+      .category-btn.active {
+        background: #f97316;
+        color: white;
+        border-color: #f97316;
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+      }
+      .btn-sort {
+        padding: 8px 16px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 500;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .btn-sort:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #f8fafc;
+      }
+      .btn-sort.active {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: #cbd5e1;
+        color: #f8fafc;
+      }
+      .cart-card {
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: all 0.2s ease;
+      }
+      .cart-card.ordered {
+        background: rgba(59, 130, 246, 0.1);
+        border-color: rgba(59, 130, 246, 0.3);
+      }
+      .cart-card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1rem;
+        color: #f8fafc;
+      }
+      .cart-card.ordered .cart-card-header strong {
+        color: #93c5fd;
+      }
+      .cart-card-body {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.95rem;
+        color: #cbd5e1;
+      }
+      .cart-card-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .cart-card-actions button {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.15s ease;
+      }
+      .cart-card-actions button:hover:not(:disabled) {
+        background: #f97316;
+        border-color: #f97316;
+        transform: translateY(-1px);
+      }
+      .cart-card-actions button.btn-delete:hover:not(:disabled) {
+        background: #ef4444;
+        border-color: #ef4444;
+      }
+      .cart-card-actions.disabled button {
+        opacity: 0.3;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div id="protocolWarning" class="protocol-warning hidden">
+        <span>⚠️ <strong>Cảnh báo CORS:</strong> Bạn đang mở trực tiếp file HTML từ ổ cứng (file://). Để Đăng ký / Đăng nhập hoạt động bình thường, vui lòng mở trình duyệt và truy cập: <a href="http://localhost:8080/" target="_blank">http://localhost:8080/</a></span>
+      </div>
+      <div id="authView">
+        <h1>Restaurant App</h1>
+        <div class="auth-grid">
+          <div class="card">
+            <h2>Đăng nhập / Đăng ký</h2>
+            <div class="form-group">
+              <input id="loginUsername" type="email" placeholder="Gmail đăng nhập (ví dụ: khach@gmail.com)" />
+            </div>
+            <div class="form-group">
+              <input id="loginPassword" type="password" placeholder="Mật khẩu" />
+            </div>
+            <button class="btn btn-primary" onclick="loginCustomer()">
+              Đăng nhập
+            </button>
+            <div style="margin-top: 10px; text-align: right;">
+              <a href="javascript:void(0)" onclick="openForgotPasswordModal()" style="color: #f97316; font-size: 0.9rem; text-decoration: none;">Quên mật khẩu?</a>
+            </div>
+            <div style="margin: 20px 0; border-top: 1px solid rgba(255,255,255,0.1)"></div>
+            <div class="form-group">
+              <input id="registerUsername" type="email" placeholder="Gmail đăng ký mới" />
+            </div>
+            <div class="form-group">
+              <input id="registerPassword" type="password" placeholder="Mật khẩu" />
+            </div>
+            <div class="form-group">
+              <input id="registerPhone" placeholder="Số điện thoại" />
+            </div>
+            <div class="form-group">
+              <input id="registerName" placeholder="Họ và tên" />
+            </div>
+            <button class="btn btn-primary" onclick="registerCustomer()">
+              Đăng ký tài khoản
+            </button>
+          </div>
+          <div class="card">
+            <h2>Admin</h2>
+            <div class="form-group">
+              <input id="adminUser" type="email" placeholder="Nhập Gmail admin" />
+            </div>
+            <div class="form-group">
+              <input
+                id="adminPass"
+                type="password"
+                placeholder="Mật khẩu"
+              />
+            </div>
+            <button class="btn btn-secondary" onclick="loginAdmin()">
+              Đăng nhập admin
+            </button>
+            <div style="margin-top: 10px; text-align: right;">
+              <a href="javascript:void(0)" onclick="openForgotPasswordModal()" style="color: #94a3b8; font-size: 0.9rem; text-decoration: none;">Quên mật khẩu?</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="customerView" class="hidden">
+        <div class="card customer-toolbar">
+          <div>
+            <h2 id="customerGreeting">Xin chào khách hàng</h2>
+            <p id="customerSummary" class="pill">Đang tải thông tin...</p>
+          </div>
+          <div class="customer-profile">
+            <button class="btn btn-secondary" onclick="showCustomerProfile()">
+              Thông tin khách hàng
+            </button>
+            <button class="btn btn-secondary" onclick="logout()">
+              Đăng xuất
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>1. Chọn bàn</h3>
+          <div id="tableGrid" class="table-grid"></div>
+          <div class="form-group" style="margin-top: 12px">
+            <label>Thời gian đến quán</label>
+            <input id="arrivalTime" type="datetime-local" />
+          </div>
+          <button class="btn btn-primary" onclick="reserveTable()">
+            Đặt bàn trước
+          </button>
+        </div>
+
+        <div class="customer-layout">
+          <!-- Left Column: Thực đơn gợi ý -->
+          <div class="card" style="margin-bottom: 0;">
+            <h3 style="margin-top: 0; margin-bottom: 16px;">Thực đơn gợi ý</h3>
+            
+            <!-- Search input -->
+            <div class="form-group" style="margin-bottom: 16px;">
+              <input id="foodSearch" type="text" placeholder="Tìm món..." oninput="filterMenu()" style="width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(15, 23, 42, 0.6); color: #f8fafc;" />
+            </div>
+
+            <!-- Categories filters -->
+            <div class="category-filters" id="categoryFilters" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+              <button class="category-btn active" data-category="" onclick="setActiveCategory('')">Tất cả</button>
+              <button class="category-btn" data-category="Món chính" onclick="setActiveCategory('Món chính')">Món chính</button>
+              <button class="category-btn" data-category="Hải sản" onclick="setActiveCategory('Hải sản')">Hải sản</button>
+              <button class="category-btn" data-category="Lẩu" onclick="setActiveCategory('Lẩu')">Lẩu</button>
+              <button class="category-btn" data-category="Nướng" onclick="setActiveCategory('Nướng')">Nướng</button>
+              <button class="category-btn" data-category="Món thêm" onclick="setActiveCategory('Món thêm')">Món thêm</button>
+              <button class="category-btn" data-category="Tráng miệng" onclick="setActiveCategory('Tráng miệng')">Tráng miệng</button>
+              <button class="category-btn" data-category="Nước uống" onclick="setActiveCategory('Nước uống')">Nước uống</button>
+              <button class="category-btn" data-category="Combo" onclick="setActiveCategory('Combo')">Combo</button>
+            </div>
+
+            <!-- Sort and AI recommendation row -->
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+              <div style="display: flex; gap: 8px;">
+                <button class="btn-sort" id="sortAscBtn" onclick="setSortOrder('asc')">Giá tăng dần</button>
+                <button class="btn-sort" id="sortDescBtn" onclick="setSortOrder('desc')">Giá giảm dần</button>
+              </div>
+              <button class="btn btn-ai-recommend pulse-ai" onclick="openBudgetRecommendation()">
+                🤖 Gợi ý theo ngân sách
+              </button>
+            </div>
+
+            <div id="customerMenu" class="menu-grid"></div>
+          </div>
+
+          <!-- Right Column: Giỏ hàng -->
+          <div class="card" style="margin-bottom: 0;">
+            <h3 style="margin-top: 0; margin-bottom: 8px;">🛒 Giỏ hàng</h3>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 16px; line-height: 1.4;">Kiểm tra lại đơn của bạn. Thanh toán sẽ được thực hiện bởi admin.</p>
+            <div id="customerCart"></div>
+            <div style="margin-top: 20px;">
+              <button class="btn btn-primary" onclick="placeOrder()" style="width: 100%;">
+                Đặt món ngay
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="customerPaymentModal" class="payment-modal">
+        <div class="payment-modal-content">
+          <button
+            class="btn btn-secondary"
+            style="margin-bottom: 10px"
+            onclick="closeCustomerPaymentModal()"
+          >
+            Đóng
+          </button>
+          <h3>Quét mã MoMo</h3>
+          <p id="customerPaymentInfo">
+            Sau khi đặt bàn, bạn có thể quét mã bên dưới để thanh toán tiền đặt cọc.
+          </p>
+          <img id="customerPaymentQr" src="" alt="QR MoMo" />
+          <p id="customerPaymentAmount"></p>
+          <p id="customerPaymentLink"></p>
+        </div>
+      </div>
+
+      <!-- Forgot Password Modal -->
+      <div id="forgotPasswordModal" class="payment-modal">
+        <div class="payment-modal-content" style="max-width: 450px; text-align: left;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0; color: #f8fafc;">🔑 Khôi phục mật khẩu</h3>
+            <button class="btn btn-secondary" onclick="closeForgotPasswordModal()" style="padding: 4px 8px; border-radius: 6px;">✕</button>
+          </div>
+          
+          <!-- Step 1: Request OTP -->
+          <div id="forgotStepEmail">
+            <p style="color: #cbd5e1; font-size: 0.95rem; margin-bottom: 16px; line-height: 1.5;">Nhập địa chỉ Gmail tài khoản của bạn để nhận mã OTP xác thực.</p>
+            <div class="form-group">
+              <label style="display: block; margin-bottom: 6px; color: #94a3b8; font-size: 0.85rem;">Địa chỉ Gmail</label>
+              <input id="forgotEmailInput" type="email" placeholder="Nhập Gmail của bạn (ví dụ: User@gmail.com)" style="width: 100%;" />
+            </div>
+            <button class="btn btn-primary" onclick="requestOtp()" style="width: 100%; margin-top: 10px;">Gửi mã OTP</button>
+          </div>
+
+          <!-- Step 2: Validate OTP and Change Password -->
+          <div id="forgotStepReset" class="hidden">
+            <p style="color: #cbd5e1; font-size: 0.95rem; margin-bottom: 16px; line-height: 1.5;">Mã OTP đã được gửi. Vui lòng kiểm tra hộp thư (hoặc console/logs backend) và nhập thông tin dưới đây.</p>
+            <div class="form-group">
+              <label style="display: block; margin-bottom: 6px; color: #94a3b8; font-size: 0.85rem;">Mã xác thực OTP</label>
+              <input id="forgotOtpInput" placeholder="Nhập mã OTP (6 chữ số)" style="width: 100%;" />
+            </div>
+            <div class="form-group">
+              <label style="display: block; margin-bottom: 6px; color: #94a3b8; font-size: 0.85rem;">Mật khẩu mới</label>
+              <input id="forgotNewPasswordInput" type="password" placeholder="Nhập mật khẩu mới" style="width: 100%;" />
+            </div>
+            <button class="btn btn-primary" onclick="resetPassword()" style="width: 100%; margin-top: 10px;">Xác nhận đổi mật khẩu</button>
+            <button class="btn btn-secondary" onclick="backToStepEmail()" style="width: 100%; margin-top: 10px;">Quay lại</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create Admin Modal -->
+      <div id="createAdminModal" class="payment-modal">
+        <div class="payment-modal-content" style="max-width: 450px; text-align: left;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0; color: #f8fafc;">🛠️ Tạo tài khoản Admin mới</h3>
+            <button class="btn btn-secondary" onclick="closeCreateAdminModal()" style="padding: 4px 8px; border-radius: 6px;">✕</button>
+          </div>
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 6px; color: #94a3b8; font-size: 0.85rem;">Gmail Admin mới</label>
+            <input id="newAdminUser" type="email" placeholder="Nhập Gmail admin mới (ví dụ: name@gmail.com)" style="width: 100%;" />
+          </div>
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 6px; color: #94a3b8; font-size: 0.85rem;">Mật khẩu</label>
+            <input id="newAdminPass" type="password" placeholder="Nhập mật khẩu cho admin mới" style="width: 100%;" />
+          </div>
+          <button class="btn btn-primary" onclick="submitCreateAdmin()" style="width: 100%; margin-top: 10px;">Tạo Admin</button>
+        </div>
+      </div>
+
+      <div id="aiRecommendationModal" class="payment-modal">
+        <div class="payment-modal-content ai-recommendation-modal-content">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0;">🤖 AI Gợi ý thực đơn theo ngân sách</h3>
+            <button class="btn btn-secondary" style="padding: 6px 12px; border-radius: 8px;" onclick="closeBudgetRecommendation()">
+              Đóng
+            </button>
+          </div>
+          <p style="color: #cbd5e1; text-align: left; margin-bottom: 16px;">
+            Nhập ngân sách và số người ăn, AI của chúng tôi sẽ thiết kế 4 chiến lược thực đơn tối ưu nhất cho bạn.
+          </p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; text-align: left; background: rgba(255,255,255,0.03); padding: 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label>Ngân sách (VNĐ)</label>
+              <input id="aiBudget" type="number" min="1000" step="10000" placeholder="Ví dụ: 500000" value="500000" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label>Số người ăn</label>
+              <input id="aiPeople" type="number" min="1" max="50" placeholder="Ví dụ: 4" value="4" />
+            </div>
+            <div class="form-group" style="justify-content: flex-end; margin-bottom: 0;">
+              <label>&nbsp;</label>
+              <button class="btn btn-primary" onclick="fetchRecommendations()" style="height: 46px; width: 100%;">
+                Tạo gợi ý ngay
+              </button>
+            </div>
+          </div>
+          
+          <div id="aiRecommendationLoading" class="hidden" style="padding: 40px; text-align: center;">
+            <div class="spinner" style="border: 4px solid rgba(255,255,255,0.1); border-left-color: #6366f1; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 12px auto;"></div>
+            <p>AI đang phân tích thực đơn và lập ngân sách...</p>
+          </div>
+
+          <div id="aiRecommendationResults" class="recommendation-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div id="adminView" class="hidden">
+        <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-direction: row; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <h2 style="margin: 0; color: #f8fafc;">🛠️ Khu vực Quản trị (Admin)</h2>
+            <p style="color: #94a3b8; margin: 4px 0 0 0; font-size: 0.9rem;">Hệ thống quản lý thực đơn, bàn đặt và đơn hàng</p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-primary" onclick="openCreateAdminModal()" style="padding: 10px 20px; font-weight: 600; margin-bottom: 0;">
+              Tạo tài khoản admin khác
+            </button>
+            <button class="btn btn-secondary" onclick="logout()" style="padding: 10px 20px; font-weight: 600;">
+              Đăng xuất
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top: 0; color: #f8fafc;">🔍 Tra cứu thông tin khách hàng</h3>
+          <div class="form-group" style="display: flex; gap: 10px; margin-bottom: 0;">
+            <input
+              id="customerPhoneSearch"
+              placeholder="Nhập số điện thoại khách hàng..."
+              style="flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(15, 23, 42, 0.6); color: #f8fafc;"
+            />
+            <button class="btn btn-primary" onclick="searchCustomerByPhone()" style="margin-bottom: 0;">
+              Tìm khách hàng
+            </button>
+          </div>
+          <div id="customerSearchResult" style="margin-top: 12px"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top: 0; color: #f8fafc;">📊 Trạng thái các bàn ăn thời gian thực</h3>
+          <div id="adminTableGrid" class="table-grid"></div>
+        </div>
+
+        <iframe
+          src="admin.html"
+          style="
+            width: 100%;
+            min-height: 900px;
+            border: none;
+            border-radius: 20px;
+          "
+        ></iframe>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:8080' : '';
+      const authView = document.getElementById("authView");
+      const customerView = document.getElementById("customerView");
+      const adminView = document.getElementById("adminView");
+      let currentCustomer = null;
+      let tables = [];
+      let foods = [];
+      let selectedTableId = null;
+      let cart = [];
+      let currentOrderForPayment = null;
+
+      let activeCategory = "";
+      let sortOrder = "";
+      let searchQuery = "";
+
+      function setView(view) {
+        authView.classList.add("hidden");
+        customerView.classList.add("hidden");
+        adminView.classList.add("hidden");
+        if (view === "auth") authView.classList.remove("hidden");
+        if (view === "customer") customerView.classList.remove("hidden");
+        if (view === "admin") adminView.classList.remove("hidden");
+      }
+
+      function saveSession(user) {
+        if (user && user.customerId) {
+          user.id = user.customerId;
+        }
+        try {
+          localStorage.setItem("restaurant-user", JSON.stringify(user));
+        } catch (e) {
+          console.warn("localStorage is not available for saving session:", e);
+        }
+      }
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem("restaurant-user");
+          if (!raw) return null;
+          const user = JSON.parse(raw);
+          if (user && user.customerId) {
+            user.id = user.customerId;
+          }
+          return user;
+        } catch (e) {
+          console.warn("localStorage is not available for loading session:", e);
+          return null;
+        }
+      }
+
+      async function loginCustomer() {
+        const username = document.getElementById("loginUsername").value;
+        if (!username || !username.endsWith("@gmail.com")) {
+          alert("Tên đăng nhập phải là tài khoản Gmail (@gmail.com)!");
+          return;
+        }
+        const password = document.getElementById("loginPassword").value;
+        const res = await fetch(API_BASE + "/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Đăng nhập thất bại");
+          return;
+        }
+        if (data && data.customerId) {
+          data.id = data.customerId;
+        }
+        currentCustomer = data;
+        saveSession(data);
+        renderCustomerView();
+        setView("customer");
+      }
+
+      async function registerCustomer() {
+        const username = document.getElementById("registerUsername").value;
+        if (!username || !username.endsWith("@gmail.com")) {
+          alert("Gmail đăng ký mới phải kết thúc bằng @gmail.com!");
+          return;
+        }
+        const payload = {
+          username: username,
+          password: document.getElementById("registerPassword").value,
+          phone: document.getElementById("registerPhone").value,
+          fullName: document.getElementById("registerName").value,
+        };
+        const res = await fetch(API_BASE + "/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Đăng ký thất bại");
+          return;
+        }
+        alert("Đăng ký thành công");
+      }
+
+      async function loginAdmin() {
+        const username = document.getElementById("adminUser").value;
+        if (!username || !username.endsWith("@gmail.com")) {
+          alert("Gmail đăng nhập admin phải kết thúc bằng @gmail.com!");
+          return;
+        }
+        const password = document.getElementById("adminPass").value;
+        const res = await fetch(API_BASE + "/api/auth/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Đăng nhập admin thất bại");
+          return;
+        }
+        setView("admin");
+      }
+
+      async function openCreateAdminModal() {
+        document.getElementById("newAdminUser").value = "";
+        document.getElementById("newAdminPass").value = "";
+        document.getElementById("createAdminModal").classList.add("open");
+      }
+
+      async function closeCreateAdminModal() {
+        document.getElementById("createAdminModal").classList.remove("open");
+      }
+
+      async function submitCreateAdmin() {
+        const username = document.getElementById("newAdminUser").value;
+        if (!username || !username.endsWith("@gmail.com")) {
+          alert("Gmail admin đăng ký mới phải kết thúc bằng @gmail.com!");
+          return;
+        }
+        const password = document.getElementById("newAdminPass").value;
+        if (!password) {
+          alert("Vui lòng nhập mật khẩu!");
+          return;
+        }
+        const res = await fetch(API_BASE + "/api/auth/admin/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Tạo tài khoản admin thất bại");
+          return;
+        }
+        alert("Tạo tài khoản admin thành công!");
+        closeCreateAdminModal();
+      }
+
+      function openForgotPasswordModal() {
+        document.getElementById("forgotEmailInput").value = "";
+        document.getElementById("forgotOtpInput").value = "";
+        document.getElementById("forgotNewPasswordInput").value = "";
+        document.getElementById("forgotStepEmail").classList.remove("hidden");
+        document.getElementById("forgotStepReset").classList.add("hidden");
+        document.getElementById("forgotPasswordModal").classList.add("open");
+      }
+
+      function closeForgotPasswordModal() {
+        document.getElementById("forgotPasswordModal").classList.remove("open");
+      }
+
+      function backToStepEmail() {
+        document.getElementById("forgotStepEmail").classList.remove("hidden");
+        document.getElementById("forgotStepReset").classList.add("hidden");
+      }
+
+      async function requestOtp() {
+        const email = document.getElementById("forgotEmailInput").value.trim();
+        if (!email || !email.endsWith("@gmail.com")) {
+          alert("Vui lòng nhập một địa chỉ Gmail hợp lệ (@gmail.com)!");
+          return;
+        }
+
+        const res = await fetch(API_BASE + "/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Yêu cầu gửi mã OTP thất bại");
+          return;
+        }
+        alert(data.message || "Mã OTP đã được gửi về Gmail của bạn!");
+        document.getElementById("forgotStepEmail").classList.add("hidden");
+        document.getElementById("forgotStepReset").classList.remove("hidden");
+      }
+
+      async function resetPassword() {
+        const email = document.getElementById("forgotEmailInput").value.trim();
+        const otp = document.getElementById("forgotOtpInput").value.trim();
+        const newPassword = document.getElementById("forgotNewPasswordInput").value;
+
+        if (!otp || otp.length !== 6) {
+          alert("Vui lòng nhập đúng mã OTP 6 chữ số!");
+          return;
+        }
+        if (!newPassword || newPassword.length < 4) {
+          alert("Mật khẩu mới phải có ít nhất 4 ký tự!");
+          return;
+        }
+
+        const res = await fetch(API_BASE + "/api/auth/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, otp, newPassword }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Đổi mật khẩu thất bại");
+          return;
+        }
+        alert(data.message || "Đổi mật khẩu thành công!");
+        closeForgotPasswordModal();
+      }
+
+      async function refreshTablesData() {
+        const res = await fetch(API_BASE + "/api/tables");
+        tables = await res.json();
+
+        // Kiểm tra xem bàn hiện tại đang chọn có còn hợp lệ (được chiếm bởi mình) không
+        if (selectedTableId && currentCustomer) {
+          const currentTableOnServer = tables.find(t => t.id === selectedTableId);
+          if (currentTableOnServer) {
+            const isOccupiedByMe = currentTableOnServer.status === "OCCUPIED" && Number(currentTableOnServer.occupiedById) === Number(currentCustomer.id);
+            if (!isOccupiedByMe) {
+              // Bàn đã bị giải phóng (ví dụ: đã thanh toán) hoặc bị chiếm bởi người khác
+              selectedTableId = null;
+              cart = cart.filter(item => !item.ordered); // Xóa các món đã đặt trong giỏ
+              renderMenu();
+            }
+          }
+        }
+
+        renderTables();
+        renderAdminTables();
+      }
+
+      async function renderCustomerView() {
+        document.getElementById("customerGreeting").textContent =
+          `Xin chào ${currentCustomer?.username || "khách hàng"}`;
+        document.getElementById("customerSummary").textContent =
+          `Điểm: ${currentCustomer?.points || 0} • Tổng chi: ${Number(currentCustomer?.totalSpent || 0).toLocaleString()} đ`;
+        
+        await refreshTablesData();
+
+        // Tự động tìm xem khách hàng này có đang ngồi ở bàn nào không
+        const myOccupiedTable = tables.find(t => t.status === "OCCUPIED" && Number(t.occupiedById) === Number(currentCustomer?.id));
+        if (myOccupiedTable) {
+          selectedTableId = myOccupiedTable.id;
+        } else {
+          selectedTableId = null;
+        }
+
+        renderTables();
+        const foodRes = await fetch(API_BASE + "/api/foods");
+        foods = await foodRes.json();
+        
+        if (selectedTableId) {
+          await loadPendingOrder();
+        } else {
+          renderMenu();
+        }
+      }
+
+      function renderTables() {
+        const container = document.getElementById("tableGrid");
+        container.innerHTML = "";
+        tables.forEach((table) => {
+          const el = document.createElement("div");
+          
+          let statusClass = "available";
+          let statusLabel = "Bàn trống";
+          
+          if (table.status === "OCCUPIED") {
+            statusClass = "occupied";
+            if (Number(table.occupiedById) === Number(currentCustomer?.id)) {
+              statusLabel = "Bạn đang ngồi";
+            } else {
+              statusLabel = "Đang được sử dụng";
+            }
+          } else if (table.status === "RESERVED") {
+            statusClass = "booked";
+            statusLabel = "Đã được đặt";
+          }
+
+          el.className = `table-item ${statusClass}`;
+          if (selectedTableId === table.id) {
+            el.classList.add("selected");
+          }
+
+          el.innerHTML = `<strong>Bàn ${table.tableNumber}</strong><div>${statusLabel}</div>`;
+          
+          el.onclick = async () => {
+            if (table.status === "OCCUPIED" && Number(table.occupiedById) !== Number(currentCustomer?.id)) {
+              alert("Bàn đang được sử dụng!");
+              return;
+            }
+            if (table.status === "RESERVED") {
+              alert("Bàn này đã có khách đặt trước trong vòng 2 giờ tới, không thể sử dụng!");
+              return;
+            }
+
+            if (!currentCustomer) {
+              alert("Vui lòng đăng nhập để chọn bàn!");
+              return;
+            }
+
+            selectedTableId = table.id;
+            renderTables();
+            await loadPendingOrder();
+          };
+          container.appendChild(el);
+        });
+      }
+
+      function renderAdminTables() {
+        const container = document.getElementById("adminTableGrid");
+        if (!container) return;
+        container.innerHTML = "";
+        tables.forEach((table) => {
+          const el = document.createElement("div");
+          
+          let statusClass = "available";
+          let statusLabel = "Bàn trống";
+          let actionBtn = "";
+
+          if (table.status === "OCCUPIED") {
+            statusClass = "occupied";
+            statusLabel = `Đang dùng (${table.occupiedByFullName || table.occupiedByUsername})`;
+            actionBtn = `<button class="btn btn-secondary" onclick="forceReleaseTable(${table.id})" style="margin-top: 8px; padding: 4px 8px; font-size: 0.8rem; background: #ef4444; border-color: #ef4444; color: white;">Giải phóng</button>`;
+          } else if (table.status === "RESERVED") {
+            statusClass = "booked";
+            statusLabel = "Đã được đặt";
+          }
+
+          el.className = `table-item ${statusClass}`;
+          el.style.cursor = "default";
+          el.innerHTML = `
+            <strong>Bàn ${table.tableNumber}</strong>
+            <div style="font-size: 0.85rem; margin-top: 4px;">${statusLabel}</div>
+            ${actionBtn}
+          `;
+          container.appendChild(el);
+        });
+      }
+
+      async function forceReleaseTable(tableId) {
+        if (!confirm("Bạn có chắc chắn muốn giải phóng bàn này? Khách hàng đang ngồi sẽ bị gỡ khỏi bàn.")) {
+          return;
+        }
+        const res = await fetch(API_BASE + `/api/tables/${tableId}/force-release`, {
+          method: "POST"
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Giải phóng bàn thất bại");
+          return;
+        }
+        alert(data.message || "Đã giải phóng bàn thành công!");
+        await refreshTablesData();
+      }
+
+      async function loadPendingOrder() {
+        if (!selectedTableId) return;
+        try {
+          const res = await fetch(API_BASE + `/api/orders/tables/${selectedTableId}/pending`);
+          if (res.ok) {
+            const order = await res.json();
+            if (order && order.items) {
+              const pendingItems = cart.filter(item => !item.ordered);
+              const orderedItems = order.items.map(item => ({
+                foodId: item.food?.id || item.foodId,
+                name: item.food?.name || item.foodName,
+                price: item.food?.price || item.price,
+                quantity: item.quantity,
+                ordered: true
+              }));
+              cart = [...orderedItems, ...pendingItems];
+            } else {
+              cart = cart.filter(item => !item.ordered);
+            }
+          } else {
+            cart = cart.filter(item => !item.ordered);
+          }
+        } catch (e) {
+          console.warn("Lỗi tải đơn hàng đang chờ:", e);
+          cart = cart.filter(item => !item.ordered);
+        }
+        renderMenu();
+      }
+
+      function getFoodImageUrl(image) {
+        if (!image) {
+          return "https://placehold.co/600x400?text=No+Image";
+        }
+        if (/^https?:\/\//i.test(image) || image.startsWith("data:")) {
+          return image;
+        }
+        if (image.startsWith("/")) {
+          return image;
+        }
+        if (image.startsWith("images/")) {
+          return `/${image}`;
+        }
+        return `/images/${image}`;
+      }
+
+      function filterMenu() {
+        searchQuery = document.getElementById("foodSearch").value.toLowerCase();
+        renderMenu();
+      }
+
+      function setActiveCategory(cat) {
+        activeCategory = cat;
+        document.querySelectorAll(".category-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.category === cat);
+        });
+        renderMenu();
+      }
+
+      function setSortOrder(order) {
+        sortOrder = (sortOrder === order) ? "" : order;
+        document.getElementById("sortAscBtn").classList.toggle("active", sortOrder === "asc");
+        document.getElementById("sortDescBtn").classList.toggle("active", sortOrder === "desc");
+        renderMenu();
+      }
+
+      function renderMenu() {
+        const container = document.getElementById("customerMenu");
+        container.innerHTML = "";
+        
+        let filteredFoods = [...foods];
+        if (activeCategory) {
+          filteredFoods = filteredFoods.filter(f => f.category === activeCategory);
+        }
+        if (searchQuery) {
+          filteredFoods = filteredFoods.filter(f => f.name.toLowerCase().includes(searchQuery));
+        }
+        
+        if (sortOrder === "asc") {
+          filteredFoods.sort((a, b) => a.price - b.price);
+        } else if (sortOrder === "desc") {
+          filteredFoods.sort((a, b) => b.price - a.price);
+        }
+
+        filteredFoods.forEach((food) => {
+          const currentQty =
+            cart.find((item) => item.foodId === food.id && !item.ordered)?.quantity || 0;
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <img class="food-image" src="${getFoodImageUrl(food.image)}" alt="${food.name}" onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=No+Image';" />
+            <h4>${food.name}</h4>
+            <p>${food.category || "Món ăn"}</p>
+            <p>${Number(food.price).toLocaleString()} đ</p>
+            <div class="qty-control">
+              <button onclick="changeFoodQuantity(${food.id}, -1)">−</button>
+              <span>${currentQty}</span>
+              <button onclick="changeFoodQuantity(${food.id}, 1)">+</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+        renderCart();
+      }
+
+      function changeFoodQuantity(foodId, delta) {
+        const existingPending = cart.find((item) => item.foodId === foodId && !item.ordered);
+        const food = foods.find((item) => item.id === foodId);
+        if (!food) return;
+
+        if (!existingPending) {
+          if (delta <= 0) return;
+          cart.push({
+            foodId,
+            name: food.name,
+            price: food.price,
+            quantity: delta,
+            ordered: false
+          });
+        } else {
+          existingPending.quantity += delta;
+          if (existingPending.quantity <= 0) {
+            cart = cart.filter((item) => !(item.foodId === foodId && !item.ordered));
+          }
+        }
+        renderMenu();
+      }
+
+      function removePendingItem(foodId) {
+        cart = cart.filter((item) => !(item.foodId === foodId && !item.ordered));
+        renderMenu();
+      }
+
+      let activeRecommendationOptions = [];
+
+      function renderCart() {
+        const container = document.getElementById("customerCart");
+        if (cart.length === 0) {
+          container.innerHTML = "<p style='color: #94a3b8; font-size: 0.95rem;'>Chưa có món nào trong giỏ hàng.</p>";
+          return;
+        }
+
+        const subtotal = cart.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0,
+        );
+
+        let itemsHtml = "";
+        cart.forEach((item) => {
+          if (item.ordered) {
+            itemsHtml += `
+              <div class="cart-card ordered">
+                <div class="cart-card-header">
+                  <span class="checkmark-icon">✅</span>
+                  <strong>${item.name}</strong>
+                </div>
+                <div class="cart-card-body">
+                  <span>Số lượng: <strong>${item.quantity}</strong></span>
+                  <strong>${Number(item.price * item.quantity).toLocaleString()} đ</strong>
+                </div>
+                <div class="cart-card-actions disabled">
+                  <button disabled>+</button>
+                  <button disabled>−</button>
+                  <button disabled>Xóa</button>
+                </div>
+              </div>
+            `;
+          } else {
+            itemsHtml += `
+              <div class="cart-card pending">
+                <div class="cart-card-header">
+                  <span class="pending-icon">⏳</span>
+                  <strong>${item.name}</strong>
+                </div>
+                <div class="cart-card-body">
+                  <span>Số lượng: <strong>${item.quantity}</strong></span>
+                  <strong>${Number(item.price * item.quantity).toLocaleString()} đ</strong>
+                </div>
+                <div class="cart-card-actions">
+                  <button onclick="changeFoodQuantity(${item.foodId}, 1)">+</button>
+                  <button onclick="changeFoodQuantity(${item.foodId}, -1)">−</button>
+                  <button onclick="removePendingItem(${item.foodId})" class="btn-delete">Xóa</button>
+                </div>
+              </div>
+            `;
+          }
+        });
+
+        container.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            ${itemsHtml}
+          </div>
+          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 1.15rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+            <span>Tổng cộng:</span>
+            <span style="color: #f97316; font-size: 1.25rem;">${Number(subtotal).toLocaleString()} đ</span>
+          </div>
+        `;
+      }
+
+      async function placeOrder() {
+        if (!currentCustomer) {
+          alert("Vui lòng đăng nhập trước");
+          return;
+        }
+        if (!selectedTableId) {
+          alert("Vui lòng chọn bàn trước khi đặt món");
+          return;
+        }
+        
+        const pendingItems = cart.filter(item => !item.ordered);
+        if (pendingItems.length === 0) {
+          alert("Vui lòng chọn thêm ít nhất một món ăn mới để đặt!");
+          return;
+        }
+
+        const payload = {
+          tableId: selectedTableId,
+          customerId: currentCustomer.customerId || currentCustomer.id,
+          items: pendingItems.map((item) => ({
+            foodId: item.foodId,
+            quantity: item.quantity,
+          })),
+        };
+
+        const res = await fetch(API_BASE + "/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Đặt món thất bại");
+          return;
+        }
+
+        alert(
+          `${data.message} • Tổng tiền đơn hàng: ${Number(data.totalPrice).toLocaleString()} đ. Quý khách vui lòng thanh toán tại quầy khi dùng bữa xong.`,
+        );
+        
+        pendingItems.forEach(item => {
+          item.ordered = true;
+        });
+        
+        await refreshTablesData();
+        renderMenu();
+        notifyOrderUpdate();
+      }
+
+      async function openReservationPaymentModal(reservationId) {
+        const modal = document.getElementById("customerPaymentModal");
+        const info = document.getElementById("customerPaymentInfo");
+        const qr = document.getElementById("customerPaymentQr");
+        const amount = document.getElementById("customerPaymentAmount");
+        const link = document.getElementById("customerPaymentLink");
+
+        info.textContent = "Đang tạo mã QR đặt cọc bàn...";
+        qr.src = "";
+        amount.textContent = "";
+        link.innerHTML = "";
+        modal.classList.add("open");
+
+        try {
+          const res = await fetch(API_BASE + `/api/reservations/${reservationId}/payment`);
+          const payment = await res.json();
+          if (!res.ok) {
+            throw new Error(payment.message || "Không tạo được mã QR đặt cọc");
+          }
+
+          qr.src = payment.qrCodeDataUrl;
+          amount.textContent = `Tiền đặt cọc: ${Number(payment.amount || 500000).toLocaleString()} đ`;
+          link.innerHTML = `Nếu quét không được, mở <a href="${payment.payUrl}" target="_blank" rel="noreferrer">liên kết MoMo</a>`;
+          info.textContent = payment.message || "Vui lòng quét mã MoMo để đặt cọc giữ bàn";
+        } catch (error) {
+          info.textContent = error.message || "Không thể tạo mã QR đặt cọc";
+        }
+      }
+
+      function closeCustomerPaymentModal() {
+        document
+          .getElementById("customerPaymentModal")
+          .classList.remove("open");
+      }
+
+      function notifyOrderUpdate() {
+        if (typeof BroadcastChannel !== "undefined") {
+          const channel = new BroadcastChannel("restaurant-order");
+          channel.postMessage({ type: "NEW_ORDER", tableId: selectedTableId });
+          channel.close();
+        } else {
+          try {
+            localStorage.setItem(
+              "newOrder",
+              JSON.stringify({ tableId: selectedTableId, timestamp: Date.now() }),
+            );
+          } catch (e) {
+            console.warn("localStorage is not available for notifying order update:", e);
+          }
+        }
+      }
+
+      async function reserveTable() {
+        if (!selectedTableId) {
+          alert("Vui lòng chọn bàn");
+          return;
+        }
+        const arrivalTimeValue = document.getElementById("arrivalTime").value;
+        if (!arrivalTimeValue) {
+          alert("Vui lòng chọn thời gian đến");
+          return;
+        }
+        const res = await fetch(API_BASE + "/api/reservations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tableId: selectedTableId,
+            customerId: currentCustomer.customerId || currentCustomer.id,
+            arrivalTime: arrivalTimeValue,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Đặt bàn thất bại");
+          return;
+        }
+        alert(
+          `${data.message} • Đang khởi tạo cổng thanh toán đặt cọc: ${Number(data.depositAmount || 500000).toLocaleString()} đ`,
+        );
+        openReservationPaymentModal(data.reservationId);
+      }
+
+      function openBudgetRecommendation() {
+        document.getElementById("aiRecommendationModal").classList.add("open");
+      }
+
+      function closeBudgetRecommendation() {
+        document.getElementById("aiRecommendationModal").classList.remove("open");
+      }
+
+      async function fetchRecommendations() {
+        const budget = parseFloat(document.getElementById("aiBudget").value);
+        const numberOfPeople = parseInt(document.getElementById("aiPeople").value);
+        
+        if (isNaN(budget) || budget <= 0) {
+          alert("Vui lòng nhập ngân sách hợp lệ");
+          return;
+        }
+        if (isNaN(numberOfPeople) || numberOfPeople <= 0) {
+          alert("Vui lòng nhập số người ăn hợp lệ");
+          return;
+        }
+
+        const loading = document.getElementById("aiRecommendationLoading");
+        const results = document.getElementById("aiRecommendationResults");
+        
+        loading.classList.remove("hidden");
+        results.innerHTML = "";
+
+        try {
+          const res = await fetch(API_BASE + "/api/foods/recommend/budget", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ budget, numberOfPeople }),
+          });
+          
+          if (!res.ok) {
+            const errData = await res.json();
+            throw new Error(errData.message || "Không lấy được gợi ý từ AI");
+          }
+          
+          const data = await res.json();
+          activeRecommendationOptions = data.options || [];
+          displayRecommendations();
+        } catch (error) {
+          results.innerHTML = `<p style="color: #f87171; text-align: center; grid-column: 1 / -1;">Lỗi: ${error.message}</p>`;
+        } finally {
+          loading.classList.add("hidden");
+        }
+      }
+
+      function displayRecommendations() {
+        const container = document.getElementById("aiRecommendationResults");
+        container.innerHTML = "";
+        
+        if (activeRecommendationOptions.length === 0) {
+          container.innerHTML = `<p style="text-align: center; grid-column: 1 / -1;">Không tìm thấy phương án phù hợp.</p>`;
+          return;
+        }
+
+        activeRecommendationOptions.forEach((option, idx) => {
+          const card = document.createElement("div");
+          card.className = "recommendation-card";
+          
+          let foodsHtml = option.foods.map(item => `
+            <li class="ai-food-item">
+              <span>${item.foodName} x${item.quantity}</span>
+              <span>${Number(item.price * item.quantity).toLocaleString()} đ</span>
+            </li>
+          `).join("");
+
+          card.innerHTML = `
+            <div>
+              <h4 style="color: #6366f1; font-size: 1.1rem; margin-top: 0; margin-bottom: 6px;">${option.strategyName}</h4>
+              <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 12px;">${option.description || ""}</p>
+              <ul class="ai-food-list">
+                ${foodsHtml}
+              </ul>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; margin-bottom: 12px;">
+                <span style="font-size: 0.9rem; color: #94a3b8;">Tổng chi phí:</span>
+                <strong style="color: #10b981; font-size: 1.1rem;">${Number(option.totalPrice).toLocaleString()} đ</strong>
+              </div>
+              <button class="btn btn-primary" onclick="addRecommendationToCart(${idx})" style="width: 100%; padding: 10px;">
+                Chọn thực đơn này
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      function addRecommendationToCart(idx) {
+        const option = activeRecommendationOptions[idx];
+        if (!option) return;
+        
+        option.foods.forEach(recFood => {
+          const actualFood = foods.find(f => f.id === recFood.foodId || f.name.toLowerCase() === recFood.foodName.toLowerCase());
+          if (actualFood) {
+            const cartItem = cart.find(item => item.foodId === actualFood.id && !item.ordered);
+            if (cartItem) {
+              cartItem.quantity = recFood.quantity;
+            } else {
+              cart.push({
+                foodId: actualFood.id,
+                name: actualFood.name,
+                price: actualFood.price,
+                quantity: recFood.quantity,
+                ordered: false
+              });
+            }
+          }
+        });
+        
+        alert("Đã thêm thực đơn gợi ý vào giỏ hàng!");
+        closeBudgetRecommendation();
+        renderMenu();
+      }
+
+      function showCustomerProfile() {
+        alert(
+          `Tài khoản: ${currentCustomer?.username}\nSố điện thoại: ${currentCustomer?.phone || "Chưa cập nhật"}\nĐiểm: ${currentCustomer?.points || 0}`,
+        );
+      }
+
+      async function logout() {
+        if (selectedTableId && currentCustomer) {
+          try {
+            await fetch(API_BASE + `/api/tables/${selectedTableId}/release?customerId=${currentCustomer.id}`, {
+              method: "POST"
+            });
+          } catch (e) {
+            console.warn("Lỗi giải phóng bàn khi đăng xuất:", e);
+          }
+        }
+        try {
+          localStorage.removeItem("restaurant-user");
+        } catch (e) {
+          console.warn("localStorage is not available for logout:", e);
+        }
+        currentCustomer = null;
+        selectedTableId = null;
+        setView("auth");
+      }
+
+      async function searchCustomerByPhone() {
+        const phone = document.getElementById("customerPhoneSearch").value;
+        const res = await fetch(API_BASE + `/api/auth/customers/${phone}`);
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Không tìm thấy khách hàng");
+          return;
+        }
+        document.getElementById("customerSearchResult").innerHTML = `
+          <div class='card' style="margin-top: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 16px; border-radius: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <strong>${data.fullName || 'Khách hàng'}</strong><br/>
+                <span style="color: #cbd5e1; font-size: 0.95rem;">Gmail: ${data.username}</span><br/>
+                <span style="color: #cbd5e1; font-size: 0.95rem;">SĐT: ${data.phone}</span><br/>
+                <span style="color: #cbd5e1; font-size: 0.95rem;">Điểm tích lũy: <strong>${data.points}</strong></span><br/>
+                <span style="color: #cbd5e1; font-size: 0.95rem;">Tổng chi: <strong>${Number(data.totalSpent).toLocaleString()} đ</strong></span>
+              </div>
+              <button class="btn btn-primary" onclick="deleteCustomerAccount(${data.id})" style="background: #ef4444; border-color: #ef4444; margin-bottom: 0; padding: 8px 16px; font-size: 0.9rem;">
+                🗑️ Xóa tài khoản
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      async function deleteCustomerAccount(customerId) {
+        if (!confirm("Bạn có chắc chắn muốn xóa tài khoản khách hàng này? Hành động này không thể hoàn tác.")) {
+          return;
+        }
+
+        const res = await fetch(API_BASE + `/api/customers/${customerId}`, {
+          method: "DELETE"
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.message || "Xóa tài khoản thất bại");
+          return;
+        }
+        alert(data.message || "Đã xóa tài khoản thành công!");
+        document.getElementById("customerSearchResult").innerHTML = "";
+        document.getElementById("customerPhoneSearch").value = "";
+      }
+
+      document
+        .getElementById("customerPaymentModal")
+        .addEventListener("click", (event) => {
+          if (event.target.id === "customerPaymentModal") {
+            closeCustomerPaymentModal();
+          }
+        });
+
+      document
+        .getElementById("aiRecommendationModal")
+        .addEventListener("click", (event) => {
+          if (event.target.id === "aiRecommendationModal") {
+            closeBudgetRecommendation();
+          }
+        });
+
+      document
+        .getElementById("forgotPasswordModal")
+        .addEventListener("click", (event) => {
+          if (event.target.id === "forgotPasswordModal") {
+            closeForgotPasswordModal();
+          }
+        });
+
+      document
+        .getElementById("createAdminModal")
+        .addEventListener("click", (event) => {
+          if (event.target.id === "createAdminModal") {
+            closeCreateAdminModal();
+          }
+        });
+
+      function getSelectedTableNumber() {
+        const table = tables.find(t => t.id === selectedTableId);
+        return table ? table.tableNumber : null;
+      }
+
+      function clearPaidItems() {
+        cart = cart.filter(item => !item.ordered);
+        renderMenu();
+      }
+
+      if (typeof BroadcastChannel !== "undefined") {
+        const paymentChannel = new BroadcastChannel("restaurant-payment");
+        paymentChannel.onmessage = (event) => {
+          const currentTableNumber = getSelectedTableNumber();
+          if (
+            event.data?.type === "PAYMENT_SUCCESS" &&
+            currentTableNumber &&
+            event.data.tableNumber == currentTableNumber
+          ) {
+            clearPaidItems();
+          }
+        };
+      } else {
+        window.addEventListener("storage", (event) => {
+          if (event.key === "restaurant-payment") {
+            try {
+              const data = JSON.parse(event.newValue || event.oldValue || "{}");
+              const currentTableNumber = getSelectedTableNumber();
+              if (currentTableNumber && data.tableNumber == currentTableNumber) {
+                clearPaidItems();
+              }
+            } catch (error) {
+              console.warn("Không parse được dữ liệu thanh toán:", error);
+            }
+          }
+        });
+      }
+
+      // Listen to postMessage from iframe
+      window.addEventListener("message", (event) => {
+        if (event.data?.type === "PAYMENT_SUCCESS") {
+          const currentTableNumber = getSelectedTableNumber();
+          if (currentTableNumber && event.data.tableNumber == currentTableNumber) {
+            clearPaidItems();
+          }
+        }
+      });
+
+      // Poll pending order and table statuses from database every 5 seconds to auto-sync
+      setInterval(async () => {
+        if (currentCustomer || !adminView.classList.contains("hidden")) {
+          await refreshTablesData();
+        }
+        if (selectedTableId) {
+          await loadPendingOrder();
+        }
+      }, 5000);
+
+      if (window.location.protocol === 'file:') {
+        document.getElementById("protocolWarning").classList.remove("hidden");
+      }
+
+      const saved = loadSession();
+      if (saved) {
+        currentCustomer = saved;
+        renderCustomerView();
+        setView("customer");
+      }
+    </script>
+  </body>
+</html>
